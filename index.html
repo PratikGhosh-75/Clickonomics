@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-xray="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clickonomics — Played, Not Read</title>
+  <meta
+    name="description"
+    content="Clickonomics: Six interactive behavioral UI experiments revealing the hidden economics behind every tap, scroll, and nudge."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Visual Layers -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="cursor-spotlight" id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- Top Reading Progress Line -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Sticky Navigation HUD -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4l7.5 16 2.8-6.2L20.5 11 4 4z" />
+            <circle cx="18.5" cy="5.5" r="2.5" />
+          </svg>
+        </span>
+        <span>Clickonomics</span>
+        <span class="brand-ver">LAB 2.0</span>
+      </a>
+
+      <nav class="chapter-nav" aria-label="Experiment chapters">
+        <a href="#chap-1" class="nav-pill" data-nav="chap-1"><span class="nav-dot"></span>01 Anchor</a>
+        <a href="#chap-2" class="nav-pill" data-nav="chap-2"><span class="nav-dot"></span>02 Maze</a>
+        <a href="#chap-3" class="nav-pill" data-nav="chap-3"><span class="nav-dot"></span>03 Default</a>
+        <a href="#chap-4" class="nav-pill" data-nav="chap-4"><span class="nav-dot"></span>04 Loop</a>
+        <a href="#chap-5" class="nav-pill" data-nav="chap-5"><span class="nav-dot"></span>05 Urgency</a>
+        <a href="#chap-6" class="nav-pill" data-nav="chap-6"><span class="nav-dot"></span>06 Scroll</a>
+        <a href="#profile" class="nav-pill" data-nav="profile">Passport</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="progress-chip" id="progressChip" aria-live="polite">
+          <span id="playedCount">0</span>/6 Decoded
+        </div>
+
+        <button
+          type="button"
+          class="hud-icon-btn xray-btn"
+          id="xrayToggle"
+          aria-pressed="false"
+          title="Reveal hidden UI pattern callouts (Shortcut: X)"
+        >
+          X-RAY
+        </button>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="sfxToggle"
+          aria-pressed="false"
+          title="Toggle synthesized Web Audio micro-SFX (Shortcut: M)"
+        >
+          SFX: OFF
+        </button>
+
+        <div class="theme-switcher" role="group" aria-label="Visual lens mode">
+          <button type="button" class="theme-opt is-selected" data-set-theme="dark">Midnight</button>
+          <button type="button" class="theme-opt" data-set-theme="light">Daylight</button>
+        </div>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="shortcutHelpBtn"
+          aria-label="Open keyboard shortcuts"
+          title="Keyboard shortcuts (?)"
+        >
+          ?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Telemetry Ticker Ribbon -->
+  <div class="ticker-ribbon" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- Right-Side Vertical Chapter Rail (Desktop) -->
+  <aside class="side-rail" aria-label="Quick section jump">
+    <a href="#top" class="rail-link is-active" data-nav="top" data-label="00 Hero"></a>
+    <a href="#chap-1" class="rail-link" data-nav="chap-1" data-label="01 Anchor"></a>
+    <a href="#chap-2" class="rail-link" data-nav="chap-2" data-label="02 Maze"></a>
+    <a href="#chap-3" class="rail-link" data-nav="chap-3" data-label="03 Default"></a>
+    <a href="#chap-4" class="rail-link" data-nav="chap-4" data-label="04 Loop"></a>
+    <a href="#chap-5" class="rail-link" data-nav="chap-5" data-label="05 Urgency"></a>
+    <a href="#chap-6" class="rail-link" data-nav="chap-6" data-label="06 Scroll"></a>
+    <a href="#profile" class="rail-link" data-nav="profile" data-label="07 Passport"></a>
+  </aside>
+
+  <main class="page-shell" id="top">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero" data-section="top">
+      <div>
+        <div class="telemetry-tag">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span
+            class="mode-copy"
+            data-dark-text="MIDNIGHT FEED • NUDGE TELEMETRY LIVE"
+            data-light-text="DAYLIGHT LAB • X-RAY EDITION"
+          >
+            MIDNIGHT FEED • NUDGE TELEMETRY LIVE
+          </span>
+        </div>
+
+        <h1 class="hero-title">
+          The invisible <span class="hero-serif">economics</span> behind every click.
+        </h1>
+
+        <p class="hero-lead">
+          Skip dry 400-page definitions. Scroll through six playable interface experiments, watch
+          what your own instincts fall for or dodge, and decode how modern screens steer attention.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#chap-1" class="btn-primary">
+            <span>Enter Lab 01</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button type="button" class="btn-secondary" id="heroFlipThemeBtn">
+            <span
+              class="mode-copy"
+              data-dark-text="Flip to Daylight Lab ☀"
+              data-light-text="Flip to Midnight Feed ✦"
+            >
+              Flip to Daylight Lab ☀
+            </span>
+          </button>
+          <button type="button" class="btn-secondary" id="heroXrayBtn">
+            Toggle X-Ray Lens ⌖
+          </button>
+        </div>
+
+        <div class="hero-stats-strip">
+          <span><strong>6</strong> Playable Labs</span>
+          <span><strong>2</strong> Visual Worlds</span>
+          <span><strong>100%</strong> Frontend Craft</span>
+          <span>Press <code>?</code> for Shortcuts</span>
+        </div>
+      </div>
+
+      <!-- Hero Multi-Tab Attention Console -->
+      <aside class="console-card xray-target" aria-label="Interactive attention console">
+        <span class="xray-tag xray-floating">CONSOLE: LIVE DEMO TELEMETRY</span>
+
+        <div class="console-tabs" role="tablist">
+          <button type="button" class="console-tab is-active" data-console-tab="pulse" role="tab" aria-selected="true">
+            Nudge Pulse
+          </button>
+          <button type="button" class="console-tab" data-console-tab="heatmap" role="tab" aria-selected="false">
+            Eye Heatmap
+          </button>
+          <button type="button" class="console-tab" data-console-tab="session" role="tab" aria-selected="false">
+            Live Session
+          </button>
+        </div>
+
+        <!-- Tab 1: Nudge Pulse -->
+        <div class="console-panel is-active" id="consolePanel-pulse">
+          <div class="radar-stage">
+            <svg class="radar-svg" viewBox="0 0 360 104" preserveAspectRatio="none" aria-hidden="true">
+              <path id="radarWaveFill" class="radar-wave-fill" d=""></path>
+              <path id="radarWavePath" class="radar-wave-path" d=""></path>
+            </svg>
+            <div class="radar-readout">
+              <div>
+                <small style="color:var(--ink-muted); font-family:var(--font-mono); font-size:0.68rem;">PULL SCORE</small>
+                <div class="radar-score" id="radarScore">68%</div>
+              </div>
+              <span id="radarActiveLabel" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--accent-4);">
+                Contrast + Mystery
+              </span>
+            </div>
+          </div>
+
+          <p id="radarCaption" style="margin:0 0 12px; font-size:0.84rem; color:var(--ink-secondary);"></p>
+
+          <div class="radar-levers">
+            <button type="button" class="lever-chip is-on" data-lever="contrast" aria-pressed="true">Contrast</button>
+            <button type="button" class="lever-chip" data-lever="friction" aria-pressed="false">Friction</button>
+            <button type="button" class="lever-chip is-on" data-lever="mystery" aria-pressed="true">Mystery</button>
+            <button type="button" class="lever-chip" data-lever="urgency" aria-pressed="false">Urgency</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: F-Pattern Eye Heatmap -->
+        <div class="console-panel" id="consolePanel-heatmap">
+          <div class="heatmap-box" id="heatmapBox">
+            <div class="heat-blob heat-1"></div>
+            <div class="heat-blob heat-2"></div>
+            <div class="heat-blob heat-3"></div>
+            <div class="heatmap-cursor-blob" id="heatmapCursorBlob"></div>
+
+            <div class="heat-mock-row">
+              <div style="width:55%;">
+                <div class="heat-bar" style="width:92%; margin-bottom:7px;"></div>
+                <div class="heat-bar" style="width:64%;"></div>
+              </div>
+              <span class="heat-cta-pill">SIGN UP</span>
+            </div>
+
+            <div style="position:relative; z-index:2; display:grid; gap:7px; width:72%;">
+              <div class="heat-bar" style="width:100%;"></div>
+              <div class="heat-bar" style="width:76%;"></div>
+              <div class="heat-bar" style="width:48%;"></div>
+            </div>
+
+            <div class="heat-mock-row" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-muted);">
+              <span>Move cursor across card to simulate gaze</span>
+              <span id="heatZoneReadout" style="color:var(--accent-1);">F-SCAN</span>
+            </div>
+          </div>
+          <p style="margin:12px 0 0; font-size:0.82rem; color:var(--ink-secondary);">
+            Users rarely read top-to-bottom. Eyes sweep across the top bar, drop down the left edge
+            (F-pattern), and snap to high-contrast buttons.
+          </p>
+        </div>
+
+        <!-- Tab 3: Live Session Telemetry -->
+        <div class="console-panel" id="consolePanel-session">
+          <div class="telemetry-grid">
+            <div class="tel-cell">
+              <small>TIME EXPLORING</small>
+              <strong id="telTime">00:00</strong>
+            </div>
+            <div class="tel-cell">
+              <small>SCROLL DEPTH</small>
+              <strong id="telScroll">0%</strong>
+            </div>
+            <div class="tel-cell">
+              <small>CLICKS LOGGED</small>
+              <strong id="telClicks">0</strong>
+            </div>
+            <div class="tel-cell">
+              <small>ACTIVE LENS</small>
+              <strong id="telLens">Midnight</strong>
+            </div>
+          </div>
+          <p style="margin:12px 0 0; font-size:0.82rem; color:var(--ink-secondary);">
+            Real apps measure every pause, scroll depth, and tap locally before any backend request
+            even fires. Here, that telemetry stays 100% yours.
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== 6 PLAYABLE LABS ==================== -->
+    <div class="journey-stack">
+      <!-- LAB 01: THE PHANTOM MIDDLE -->
+      <article class="chapter-card" id="chap-1" data-chapter="chap-1">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">01 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="PRICING ILLUSION" data-light-text="ANCHORING LAB">PRICING ILLUSION</span>
+            <span class="chapter-time">~20 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-1">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The Phantom Middle</h2>
+        <p class="chapter-prompt">
+          You need cloud backup before finals week. Flip Monthly/Annual if you want, then click
+          whichever plan immediately feels like the smartest deal.
+        </p>
+
+        <div class="arena-box">
+          <div class="billing-bar">
+            <div class="segmented-pill" role="group" aria-label="Billing cycle">
+              <button type="button" class="seg-btn is-active" data-billing="monthly">Monthly</button>
+              <button type="button" class="seg-btn" data-billing="annual">
+                Annual <span class="save-tag">-33%</span>
+              </button>
+            </div>
+            <button type="button" class="mini-btn" id="toggleUnitEconBtn">
+              Reveal $/GB Math
+            </button>
+          </div>
+
+          <div class="pricing-grid" id="pricingGrid">
+            <button type="button" class="plan-card xray-target" data-plan="starter">
+              <span class="xray-tag xray-floating">LOW ANCHOR: MAKES PRO LOOK HUGE</span>
+              <div>
+                <div class="plan-name">Starter</div>
+                <div class="plan-price"><span id="priceStarter">$4</span><small>/mo</small></div>
+                <div class="plan-spec">15 GB • Basic Sync</div>
+                <div class="unit-econ-badge" id="unitStarter" hidden>$0.27 / GB</div>
+                <ul class="plan-perks">
+                  <li>✓ Core folder backup</li>
+                  <li>✓ 7-day file history</li>
+                  <li>✓ Standard speed</li>
+                </ul>
+              </div>
+              <div class="plan-cta">Choose Starter</div>
+            </button>
+
+            <button type="button" class="plan-card is-popular xray-target" data-plan="pro">
+              <span class="xray-tag xray-floating">TARGET TIER: HIGHEST MARGIN</span>
+              <span class="popular-ribbon">MOST POPULAR</span>
+              <div>
+                <div class="plan-name">Pro Max</div>
+                <div class="plan-price"><span id="pricePro">$15</span><small>/mo</small></div>
+                <div class="plan-spec">500 GB • Instant Sync</div>
+                <div class="unit-econ-badge" id="unitPro" hidden>$0.03 / GB</div>
+                <ul class="plan-perks">
+                  <li>✓ Unlimited device backup</li>
+                  <li>✓ 90-day version rewind</li>
+                  <li>✓ Smart mobile uploads</li>
+                </ul>
+              </div>
+              <div class="plan-cta">Choose Pro Max</div>
+            </button>
+
+            <button type="button" class="plan-card xray-target" data-plan="ultra" id="ultraCard">
+              <span class="xray-tag xray-floating">DECOY: +$4 FOR JUST +50 GB</span>
+              <div>
+                <div class="plan-name">Studio Ultra</div>
+                <div class="plan-price"><span id="priceUltra">$19</span><small>/mo</small></div>
+                <div class="plan-spec">550 GB • Priority Queue</div>
+                <div class="unit-econ-badge" id="unitUltra" hidden>$0.035 / GB</div>
+                <ul class="plan-perks">
+                  <li>✓ Everything in Pro Max</li>
+                  <li>✓ +50 GB extra space</li>
+                  <li>✓ Priority support tag</li>
+                </ul>
+              </div>
+              <div class="plan-cta">Choose Studio Ultra</div>
+            </button>
+          </div>
+
+          <div class="decoy-controls-row">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+              <span id="decoyMeterText" style="font-size:0.87rem; color:var(--ink-secondary);">
+                <strong>Framing Check:</strong> With a $19 tier right beside it, $15 looks generous.
+              </span>
+              <button type="button" class="mini-btn" id="toggleDecoyBtn">Hide Decoy Card</button>
+            </div>
+
+            <div class="decoy-slider-wrap">
+              <label for="decoyPriceSlider" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);">
+                Drag Decoy Price: <strong id="decoySliderLabel" style="color:var(--accent-1);">$19/mo</strong>
+              </label>
+              <input type="range" id="decoyPriceSlider" class="styled-range" min="16" max="34" value="19" />
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-1" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-1">DECODED</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              SEEN IN: SAAS TIERS • COFFEE SIZES • CINEMA POPCORN
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-1"></p>
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> Humans struggle to judge value in isolation—we judge
+            <em>contrast</em>. Studio Ultra was never designed to be the top seller; it exists to sit
+            awkwardly close in price to Pro Max while offering barely any extra space. Try dragging the
+            <strong>Decoy Price</strong> slider above up to $29 and watch Pro Max feel even cheaper!
+          </div>
+        </div>
+      </article>
+
+      <!-- LAB 02: THE 12-BUTTON MAZE -->
+      <article class="chapter-card" id="chap-2" data-chapter="chap-2">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">02 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="CHOICE OVERLOAD" data-light-text="HICK'S LAW SPRINT">CHOICE OVERLOAD</span>
+            <span class="chapter-time">~25 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-2">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The 12-Button Maze</h2>
+        <p class="chapter-prompt">
+          Test Hick's Law on your own reaction speed across 3 quick rounds: chaotic clutter, smart
+          grouping, and pure 2-button clarity.
+        </p>
+
+        <div class="arena-box xray-target">
+          <span class="xray-tag" style="margin-bottom:10px;">HICK’S LAW: T = a + b · log₂(n + 1)</span>
+          <div class="maze-topbar">
+            <div class="maze-target-pill">
+              <span>Find &amp; click:</span>
+              <span class="target-badge">Export PDF</span>
+            </div>
+            <div class="maze-timer" id="mazeTimer">0.00s</div>
+          </div>
+
+          <div class="maze-stage" id="mazeStage"></div>
+          <div class="maze-feedback" id="mazeFeedback" aria-live="polite"></div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-2" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-2">SPRINT COMPLETE</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              PRINCIPLE: HICK’S LAW &amp; CHUNKING
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-2"></p>
+
+          <div class="speed-bars">
+            <div class="bar-row">
+              <span>1. 12-Btn Chaos</span>
+              <div class="bar-track"><div class="bar-fill clutter" id="barClutter"></div></div>
+              <span id="timeClutterLabel">0.00s</span>
+            </div>
+            <div class="bar-row">
+              <span>2. Smart Groups</span>
+              <div class="bar-track"><div class="bar-fill grouped" id="barGrouped"></div></div>
+              <span id="timeGroupedLabel">0.00s</span>
+            </div>
+            <div class="bar-row">
+              <span>3. Pure Clarity</span>
+              <div class="bar-track"><div class="bar-fill clarity" id="barClarity"></div></div>
+              <span id="timeClarityLabel">0.00s</span>
+            </div>
+          </div>
+
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> Adding 10 extra buttons does not just take up pixels—it
+            taxes visual scanning. Notice how Round 2 (same 12 actions, chunked into 3 clean groups)
+            already beats raw chaos, and Round 3 wins outright.
+          </div>
+
+          <div class="reveal-tools">
+            <span id="mazeMisclickNote" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);"></span>
+            <button type="button" class="mini-btn" id="replayMazeBtn">Replay 3-Round Sprint ↻</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- LAB 03: THE SNEAKY DEFAULT -->
+      <article class="chapter-card" id="chap-3" data-chapter="chap-3">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">03 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="DARK PATTERN" data-light-text="DEFAULT ARCHITECTURE">DARK PATTERN</span>
+            <span class="chapter-time">~15 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-3">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The Sneaky Default</h2>
+        <p class="chapter-prompt">
+          A new app blocks your screen with a quick setup prompt. Respond naturally—and afterwards,
+          compare Dark Pattern, Confirm-Shaming, and Ethical UI live.
+        </p>
+
+        <div class="arena-box">
+          <div class="mock-modal xray-target" id="mockModal">
+            <span class="xray-tag xray-floating">ASYMMETRIC CTA WEIGHT &amp; PRE-TICKED SWITCHES</span>
+            <div class="mock-modal-head">
+              <span class="mock-app-pill">NOVASTREAM PROMPT</span>
+              <span id="mockDesignBadge" style="font-family:var(--font-mono); font-size:0.71rem; color:var(--ink-muted);">
+                ASYMMETRIC NUDGE
+              </span>
+            </div>
+
+            <h3 id="mockModalTitle">Make your feed smarter before entering!</h3>
+            <p id="mockModalDesc">
+              Keep personalized discovery active, unlock instant partner alerts, and let us tune
+              everything automatically for a smoother experience.
+            </p>
+
+            <div class="mock-actions-darkpattern" id="darkPatternActions">
+              <button type="button" class="btn-shiny-trap" id="acceptAllTrapBtn">
+                Accept All &amp; Continue ✨
+              </button>
+              <button type="button" class="link-subtle-manage" id="openPrefsBtn">
+                Manage preferences
+              </button>
+            </div>
+
+            <div class="mock-actions-ethical" id="ethicalActions" hidden>
+              <button type="button" class="btn-honest" id="ethicalEssentialBtn">Essential Only</button>
+              <button type="button" class="btn-honest primary-honest" id="ethicalAcceptBtn">Accept Optional Extras</button>
+            </div>
+
+            <div class="prefs-drawer" id="prefsDrawer" hidden>
+              <div class="pref-row">
+                <div class="pref-info">
+                  <strong>Smart Behavior Sync</strong>
+                  <span>Shares scroll habits with partner ad networks</span>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" class="sneaky-toggle" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="pref-row">
+                <div class="pref-info">
+                  <strong>Daily Curiosity Digests</strong>
+                  <span>Sends promotional roundups 3 times a week</span>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" class="sneaky-toggle" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div class="pref-row">
+                <div class="pref-info">
+                  <strong>Dynamic Badge Pings</strong>
+                  <span>Triggers glowing red dots for suggested trends</span>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" class="sneaky-toggle" checked />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                <button type="button" class="mini-btn" id="savePrefsBtn">Save My Choices</button>
+              </div>
+            </div>
+
+            <div class="friction-meter-strip">
+              <span id="frictionCostLabel">Opt-in cost: 1 tap</span>
+              <span id="optOutCostLabel">Full opt-out cost: 5 taps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-3" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-3">CHOICE RECORDED</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              PRINCIPLE: DEFAULT BIAS &amp; CONFIRM-SHAMING
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-3"></p>
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> Design is never neutral when accepting takes 1 bright
+            tap while rejecting takes 5 tiny clicks (or a guilt-trip button). Switch between the 3
+            modal variants below to feel the exact difference.
+          </div>
+
+          <div class="reveal-tools">
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="mini-btn is-active" data-modal-variant="darkpattern">1. Dark Pattern</button>
+              <button type="button" class="mini-btn" data-modal-variant="shame">2. Confirm-Shaming</button>
+              <button type="button" class="mini-btn" data-modal-variant="ethical">3. Ethical Honest UI</button>
+            </div>
+            <button type="button" class="mini-btn" id="resetModalBtn">Reset Prompt ↻</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- LAB 04: THE SLOT-MACHINE SCROLL -->
+      <article class="chapter-card" id="chap-4" data-chapter="chap-4">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">04 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="DOPAMINE LOOP" data-light-text="VARIABLE REWARDS">DOPAMINE LOOP</span>
+            <span class="chapter-time">~20 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-4">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The Slot-Machine Scroll</h2>
+        <p class="chapter-prompt">
+          Pull at least <strong>3 cards</strong> in Variable Slot mode—or flip to Predictable Feed to
+          compare both lines live on the anticipation chart.
+        </p>
+
+        <div class="arena-box">
+          <div class="billing-bar">
+            <div class="segmented-pill" role="group" aria-label="Feed reward mode">
+              <button type="button" class="seg-btn is-active" data-feed-mode="variable">Variable Slot Mode</button>
+              <button type="button" class="seg-btn" data-feed-mode="predictable">Predictable Mode</button>
+            </div>
+            <div class="collection-strip" id="rarityCollection">
+              <span class="coll-badge" data-rarity="COMMON">COMMON</span>
+              <span class="coll-badge" data-rarity="CURIOUS">CURIOUS</span>
+              <span class="coll-badge" data-rarity="INSIGHT">INSIGHT</span>
+              <span class="coll-badge" data-rarity="JACKPOT">★ JACKPOT</span>
+            </div>
+          </div>
+
+          <div class="loop-grid">
+            <div class="feed-deck xray-target" id="feedDeck">
+              <span class="xray-tag xray-floating">VARIABLE RATIO: INTERMITTENT JACKPOTS</span>
+              <div class="confetti-burst" id="confettiBurst" aria-hidden="true"></div>
+
+              <div class="reward-card-preview" id="rewardCardPreview">
+                <span class="rarity-pill" id="rewardRarity">READY TO PULL</span>
+                <div>
+                  <h3 class="reward-headline" id="rewardHeadline">Deck waiting for your first pull</h3>
+                  <p class="reward-sub" id="rewardSub">
+                    Every pull reveals a micro-drop. Watch how uncertainty keeps thumbs tapping.
+                  </p>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                <button type="button" class="btn-primary" id="pullCardBtn">Pull Next Card ↻</button>
+                <span id="pullCounter" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--ink-muted);">
+                  Pulls: 0 (Need 3 to decode)
+                </span>
+              </div>
+            </div>
+
+            <div class="dopamine-panel">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-family:var(--font-display); font-size:0.97rem;">Anticipation Curve</strong>
+                  <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-3);">LIVE GRAPH</span>
+                </div>
+                <p style="margin:4px 0 0; font-size:0.8rem; color:var(--ink-secondary);">
+                  Dashed = steady predictable reward. Solid coral = unpredictable slot spikes.
+                </p>
+              </div>
+
+              <svg class="dopamine-svg" viewBox="0 0 280 120" aria-hidden="true">
+                <line x1="10" y1="74" x2="270" y2="74" class="spark-flat" />
+                <polyline id="dopamineSpark" class="spark-variable" points="10,74" />
+              </svg>
+
+              <div id="loopLiveNote" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+                Pull #1 starts the anticipation curve...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-4" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-4">LOOP DECODED</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              PRINCIPLE: VARIABLE RATIO REINFORCEMENT
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-4"></p>
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> B.F. Skinner proved decades ago that unpredictable
+            rewards keep subjects pressing the lever far longer than guaranteed ones. Modern
+            pull-to-refresh gestures literally mimic slot-machine levers!
+          </div>
+        </div>
+      </article>
+
+      <!-- LAB 05: THE TICKING CLOCK (SCARCITY & URGENCY) -->
+      <article class="chapter-card" id="chap-5" data-chapter="chap-5">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">05 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="ARTIFICIAL URGENCY" data-light-text="SCARCITY DECONSTRUCTOR">ARTIFICIAL URGENCY</span>
+            <span class="chapter-time">~15 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-5">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The Ticking Clock</h2>
+        <p class="chapter-prompt">
+          Booking sites and limited drops stack countdowns, low-stock bars, and live viewer alerts to
+          short-circuit slow thinking. How do you respond to this seat drop?
+        </p>
+
+        <div class="arena-box">
+          <div class="scarcity-card xray-target" id="scarcityCard">
+            <span class="xray-tag xray-floating">STACKED FOMO: TIMER + PHANTOM STOCK + SOCIAL PROOF</span>
+
+            <div class="scarcity-banners">
+              <span class="urgent-timer-pill" id="urgentTimerPill">
+                ⏱ ENDS IN <span id="countdownClock">02:47</span>
+              </span>
+              <span class="social-proof-pill" id="socialProofPill">
+                ● 14 people viewing right now
+              </span>
+            </div>
+
+            <h3 style="margin:0 0 6px; font-family:var(--font-display); font-size:1.3rem;">
+              Midnight UI Workshop — Early Cohort Seat
+            </h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--ink-secondary);">
+              Interactive prototyping pass with starter kits, templates, and live critique room.
+            </p>
+
+            <div class="stock-meter-wrap">
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.75rem;">
+                <span id="stockLabel" style="color:var(--accent-3); font-weight:700;">
+                  HURRY: Only 2 seats left at $12!
+                </span>
+                <span id="stockPercentLabel">88% Claimed</span>
+              </div>
+              <div class="stock-track"><div class="stock-fill" id="stockFill"></div></div>
+            </div>
+
+            <div class="scarcity-actions">
+              <button type="button" class="btn-primary" id="grabUrgentBtn">
+                Claim Seat Before Timer Ends!
+              </button>
+              <button type="button" class="btn-secondary" id="pauseInspectBtn">
+                Pause &amp; Question Claims
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-5" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-5">URGENCY ANALYZED</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              PRINCIPLE: SCARCITY BIAS &amp; LOSS AVERSION
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-5"></p>
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> Real scarcity (a concert venue with 200 physical seats)
+            is honest information. Manufactured scarcity (a looping timer that resets on page refresh)
+            exploits fear of missing out. Toggle the 3 switches below to strip away each trigger and
+            watch the card turn calm!
+          </div>
+
+          <div class="scarcity-stripper-grid">
+            <button type="button" class="mini-btn" id="stripTimerBtn">Strip Fake Timer</button>
+            <button type="button" class="mini-btn" id="stripSocialBtn">Strip Viewer Alert</button>
+            <button type="button" class="mini-btn" id="stripStockBtn">Strip Panic Stock Bar</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- LAB 06: ENDLESS FEED VS NATURAL STOPPING CUE -->
+      <article class="chapter-card" id="chap-6" data-chapter="chap-6">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">06 / 06</span>
+            <span class="chapter-tag mode-copy" data-dark-text="BOTTOMLESS SCROLL" data-light-text="STOPPING CUE LAB">BOTTOMLESS SCROLL</span>
+            <span class="chapter-time">~20 sec</span>
+          </div>
+          <span class="chapter-status" id="status-chap-6">Unplayed</span>
+        </div>
+
+        <h2 class="chapter-title">The Bottomless Cup</h2>
+        <p class="chapter-prompt">
+          Scroll inside the mini feed on the left to feel why removing "page breaks" keeps people
+          gliding—then switch to <strong>Mindful Pagination</strong> to feel a natural stopping cue.
+        </p>
+
+        <div class="arena-box">
+          <div class="scroll-trap-layout">
+            <div class="mini-phone xray-target">
+              <span class="xray-tag xray-floating">NO FOOTER = NO MENTAL EXIT DOOR</span>
+              <div class="mini-phone-bar">
+                <span id="phoneModeTitle">FEED: INFINITE LOOP</span>
+                <span id="phoneCardCount">4 cards</span>
+              </div>
+              <div class="mini-phone-viewport" id="miniPhoneViewport"></div>
+            </div>
+
+            <div class="odometer-box">
+              <div>
+                <strong style="font-family:var(--font-display); font-size:1.05rem;">Scroll Friction Odometer</strong>
+                <p style="margin:4px 0 12px; font-size:0.84rem; color:var(--ink-secondary);">
+                  Scroll down inside the mini feed (or tap Load More) to log scroll distance and decode this lab.
+                </p>
+
+                <div class="segmented-pill" role="group" aria-label="Scroll feed mode">
+                  <button type="button" class="seg-btn is-active" data-scroll-mode="infinite">Infinite Scroll</button>
+                  <button type="button" class="seg-btn" data-scroll-mode="mindful">Mindful Page Cue</button>
+                </div>
+              </div>
+
+              <div class="odo-metrics">
+                <div class="odo-tile">
+                  <small>THUMB TRAVEL</small>
+                  <strong id="thumbPx">0 px</strong>
+                </div>
+                <div class="odo-tile">
+                  <small>CARDS PASSED</small>
+                  <strong id="cardsPassed">4</strong>
+                </div>
+              </div>
+
+              <button type="button" class="btn-secondary" id="nudgeScrollBtn">
+                Auto-Glide 3 Cards Down ↓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-drawer" id="reveal-chap-6" aria-live="polite">
+          <div class="reveal-head">
+            <span class="reveal-badge" id="badge-chap-6">STOPPING CUE TESTED</span>
+            <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+              PRINCIPLE: BOTTOMLESS BOWL EFFECT
+            </span>
+          </div>
+          <p class="reveal-verdict" id="verdict-chap-6"></p>
+          <div class="takeaway-note">
+            <strong>Clickonomics Take:</strong> In a famous soup-bowl study, people kept eating 73%
+            more when the bowl quietly refilled from underneath. Infinite scroll is a bottomless bowl
+            for attention—simply adding a "You're caught up" checkpoint restores conscious choice.
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== FINALE: BEHAVIORAL PASSPORT ==================== -->
+      <section class="chapter-card profile-card" id="profile" data-chapter="profile">
+        <div class="chapter-meta">
+          <div class="chapter-meta-left">
+            <span class="chapter-num">PASSPORT</span>
+            <span class="chapter-tag">6-AXIS BEHAVIORAL RADAR</span>
+          </div>
+          <span class="chapter-status" id="profileCompletionTag">0 / 6 Labs Complete</span>
+        </div>
+
+        <h2 class="chapter-title">Your Clickonomics Passport</h2>
+        <p class="chapter-prompt">
+          Every experiment above ran 100% client-side. Explore your 6-axis radar, compare against a
+          Phase 2 simulated crowd benchmark, or export a crisp PNG Passport card.
+        </p>
+
+        <div class="profile-tabs" role="tablist" aria-label="Passport view mode">
+          <button type="button" class="profile-tab is-active" id="tabLocal" role="tab" aria-selected="true">
+            Your Local Passport
+          </button>
+          <button type="button" class="profile-tab" id="tabSimulated" role="tab" aria-selected="false">
+            Phase 2 Compare (Simulated N=1,000)
+          </button>
+        </div>
+
+        <div id="phase2Banner" class="phase2-banner" hidden>
+          <strong>Phase 2 API Preview:</strong> Dashed coral polygon shows simulated benchmark data
+          from 1,000 visitors alongside your local profile. Plugging in <code>GET /api/benchmarks</code>
+          later turns this into live community telemetry without touching the UI!
+        </div>
+
+        <div class="passport-grid">
+          <div class="archetype-box">
+            <div class="archetype-kicker" id="archetypeKicker">PASSPORT STANDBY</div>
+            <h3 class="archetype-name" id="archetypeName">Play any lab above to calibrate your Passport</h3>
+            <p class="archetype-desc" id="archetypeDesc">
+              Each lab measures how your real instincts respond to pricing anchors, visual clutter,
+              defaults, variable loops, urgency, and endless feeds.
+            </p>
+            <div id="archetypePills" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--ink-muted);">
+              0 of 6 signals logged
+            </div>
+          </div>
+
+          <div class="radar-hex-wrap">
+            <svg class="radar-hex-svg" viewBox="0 0 320 280" aria-label="6-axis behavioral radar chart">
+              <polygon class="hex-ring" points="160,30 255,85 255,195 160,250 65,195 65,85" />
+              <polygon class="hex-ring" points="160,67 223,103 223,177 160,213 97,177 97,103" />
+              <polygon class="hex-ring" points="160,104 191,122 191,158 160,176 129,158 129,122" />
+
+              <line class="hex-axis" x1="160" y1="140" x2="160" y2="30" />
+              <line class="hex-axis" x1="160" y1="140" x2="255" y2="85" />
+              <line class="hex-axis" x1="160" y1="140" x2="255" y2="195" />
+              <line class="hex-axis" x1="160" y1="140" x2="160" y2="250" />
+              <line class="hex-axis" x1="160" y1="140" x2="65" y2="195" />
+              <line class="hex-axis" x1="160" y1="140" x2="65" y2="85" />
+
+              <polygon id="hexSimPoly" class="hex-poly-sim" points="160,140 160,140 160,140 160,140 160,140 160,140" hidden />
+              <polygon id="hexLocalPoly" class="hex-poly-local" points="160,140 160,140 160,140 160,140 160,140 160,140" />
+
+              <text class="hex-label" x="160" y="18" text-anchor="middle">ANCHOR SWAY</text>
+              <text class="hex-label" x="262" y="83" text-anchor="start">CLARITY</text>
+              <text class="hex-label" x="262" y="202" text-anchor="start">FRICTION ARMOR</text>
+              <text class="hex-label" x="160" y="269" text-anchor="middle">LOOP PULL</text>
+              <text class="hex-label" x="58" y="202" text-anchor="end">CALM URGENCY</text>
+              <text class="hex-label" x="58" y="83" text-anchor="end">SCROLL CONTROL</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="trait-bars">
+          <div>
+            <div class="trait-row-head"><span>01 Anchor Sway</span><span id="traitVal1">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill1"></div></div>
+          </div>
+          <div>
+            <div class="trait-row-head"><span>02 Clarity Boost</span><span id="traitVal2">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill2"></div></div>
+          </div>
+          <div>
+            <div class="trait-row-head"><span>03 Friction Armor</span><span id="traitVal3">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill3"></div></div>
+          </div>
+          <div>
+            <div class="trait-row-head"><span>04 Loop Curiosity</span><span id="traitVal4">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill4"></div></div>
+          </div>
+          <div>
+            <div class="trait-row-head"><span>05 Urgency Resistance</span><span id="traitVal5">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill5"></div></div>
+          </div>
+          <div>
+            <div class="trait-row-head"><span>06 Scroll Control</span><span id="traitVal6">—</span></div>
+            <div class="trait-track"><div class="trait-fill" id="traitFill6"></div></div>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button type="button" class="btn-primary" id="downloadPngBtn">
+            Download Passport PNG ↓
+          </button>
+          <button type="button" class="btn-secondary" id="copyProfileBtn">
+            Copy Summary Text
+          </button>
+          <button type="button" class="btn-secondary" id="resetAllBtn">
+            Reset All 6 Labs
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <span><strong>Clickonomics 2.0</strong> — Crafted for interactive discovery &amp; frontend artistry.</span>
+      <span style="font-family:var(--font-mono); font-size:0.76rem;">
+        SHORTCUTS: [1–6] LABS • [T] THEME • [X] X-RAY • [M] SFX • [?] HELP
+      </span>
+    </footer>
+  </main>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutModalBackdrop" hidden>
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="shortcutModalTitle" style="margin:0; font-family:var(--font-display);">Keyboard Studio Shortcuts</h3>
+        <button type="button" class="mini-btn" id="closeShortcutModalBtn">Esc</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-row"><span>Jump to Lab 01 – 06</span><span class="kbd">1 – 6</span></div>
+        <div class="shortcut-row"><span>Jump to Passport Finale</span><span class="kbd">7</span></div>
+        <div class="shortcut-row"><span>Flip Midnight ↔ Daylight</span><span class="kbd">T</span></div>
+        <div class="shortcut-row"><span>Toggle X-Ray Blueprint Lens</span><span class="kbd">X</span></div>
+        <div class="shortcut-row"><span>Toggle Synthesized SFX</span><span class="kbd">M</span></div>
+        <div class="shortcut-row"><span>Open / Close Shortcuts</span><span class="kbd">?</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="labs.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
